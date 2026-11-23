@@ -10,3 +10,30 @@ FRED/ALFRED 数据库迁移、种子和业务清洗文件。完整抓取、清�
 2. `seeds/001_fred_core_series.sql`
 3. `migrations/002_create_macro_business_tables.sql`
 4. `transforms/001...007`
+5. `migrations/003_create_federal_reserve_schema.sql`
+
+美联储官网原始层包括：`fed_fomc_meeting`、`fed_economic_projection`、`fed_speech`、`fed_event_calendar`。每个 Spider 只写一张表。
+
+## Federal Reserve business layer
+
+After the four Federal Reserve raw spiders finish, run:
+
+```bash
+mysql macro_data < migrations/004_create_fed_cycle_business_tables.sql
+mysql macro_data < transforms/008_refresh_fed_cycle_business_tables.sql
+```
+
+Business tables:
+
+- `fed_policy_stance`: meeting-level rate action and quantitative stance proxy. Future meetings remain `unknown`.
+- `fed_rate_projection`: SEP median macro/rate projections, revisions, and projected rate path.
+- `fed_speech_signal`: deterministic keyword-based hawkish/dovish signal; use `policy_relevance` and `confidence` when consuming it.
+- `fed_policy_risk_window`: classified future Fed events and asset-impact risk windows.
+
+For daily incremental refresh, call:
+
+```sql
+CALL refresh_fed_cycle_business_tables(DATE_SUB(CURDATE(), INTERVAL 2 YEAR), CURDATE());
+```
+
+The refresh is idempotent (`INSERT ... ON DUPLICATE KEY UPDATE`). Speech classification is a rules-based signal, not an LLM judgment. `fed_policy_stance` currently uses rates and market data because the raw meeting table stores meeting metadata/links rather than full statement text.
