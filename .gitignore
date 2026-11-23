@@ -1,0 +1,13 @@
+# Local source material and downloaded book assets
+fx110_book/跨市场交易策略.md
+fx110_book/images/
+fx110_book/catalog.json
+fx110_book/.project
+fx110_book/build_skills.py
+
+# Local scraping utilities
+tools/
+
+# OS/editor
+.DS_Store
+fx110_book/chapters/

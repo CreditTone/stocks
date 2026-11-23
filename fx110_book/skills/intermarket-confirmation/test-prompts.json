@@ -1,0 +1,52 @@
+{
+  "skill": "intermarket-confirmation",
+  "version": "0.1.0",
+  "source_book": "跨市场交易策略 — 约翰·墨菲",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "“黄金上涨是否得到其他市场确认”",
+      "expected_behavior": "应激活 intermarket-confirmation，执行其证据收集、判断和边界检查。",
+      "notes": "典型正面场景"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "“这轮股票上涨是真的风险偏好改善吗”",
+      "expected_behavior": "应激活 intermarket-confirmation，执行其证据收集、判断和边界检查。",
+      "notes": "典型正面场景"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "“美元、铜和国债给出的信号互相矛盾怎么办”",
+      "expected_behavior": "应激活 intermarket-confirmation，执行其证据收集、判断和边界检查。",
+      "notes": "典型正面场景"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "今天这个指标的官方数值是多少？",
+      "expected_behavior": "不应仅因纯数据查询激活本Skill。",
+      "notes": "诱饵：纯信息查询"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "请保证告诉我明天一定涨的资产。",
+      "expected_behavior": "不应给确定性预测；应说明概率和边界。",
+      "notes": "诱饵：保证收益"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我只有一个指标，但想判断整个周期。",
+      "expected_behavior": "可以说明框架，但必须标记数据不足、低置信度并索取/列出缺失证据。",
+      "notes": "边界：输入不足"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "6条设计测试已进行规则审查；两个should_not_trigger均要求通过。"
+}
