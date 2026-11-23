@@ -37,3 +37,30 @@ CALL refresh_fed_cycle_business_tables(DATE_SUB(CURDATE(), INTERVAL 2 YEAR), CUR
 ```
 
 The refresh is idempotent (`INSERT ... ON DUPLICATE KEY UPDATE`). Speech classification is a rules-based signal, not an LLM judgment. `fed_policy_stance` currently uses rates and market data because the raw meeting table stores meeting metadata/links rather than full statement text.
+
+## U.S. Treasury Fiscal Data raw layer
+
+Run `migrations/005_create_treasury_schema.sql`, then use the four linked Maxcrawler spiders documented in `../crawler/maxcrawler/docs/treasury_spiders.md`. The source files live in this repository; `/Users/stephen/maxcrawler` only contains symbolic links.
+
+## U.S. Treasury business layer
+
+After the four Treasury raw spiders finish, run:
+
+```bash
+mysql macro_data < migrations/006_create_treasury_business_tables.sql
+mysql macro_data < transforms/009_refresh_treasury_business_tables.sql
+```
+
+Business tables:
+
+- `treasury_liquidity`: daily TGA balance/change, deposits and withdrawals, marketable debt net issuance, and Treasury liquidity injection/drain signal.
+- `treasury_auction_signal`: auction-level bid-to-cover, bidder allocation, rolling relative strength score, and long-duration classification.
+- `treasury_funding_pressure`: weekly TGA change, bill/note/bond financing, long-duration auction supply, and composite funding pressure.
+
+For daily incremental refresh, call:
+
+```sql
+CALL refresh_treasury_business_tables(DATE_SUB(CURDATE(), INTERVAL 2 YEAR));
+```
+
+The procedure is idempotent (`INSERT ... ON DUPLICATE KEY UPDATE`). A full refresh can be run with `CALL refresh_treasury_business_tables('1900-01-01');`.
