@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Atlas Cycle · 全球周期仪表盘</title>
+  <meta name="description" content="基于宏观、政策、流动性、持仓和企业经营数据生成的全球周期报告">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">A</span><span>ATLAS CYCLE</span></a>
+    <div class="top-status"><span class="pulse"></span><span id="systemStatus">正在读取数据</span></div>
+    <button class="refresh-btn" id="refreshBtn"><span>↻</span> 刷新报告</button>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">GLOBAL MACRO REGIME · <span id="reportDate">—</span></div>
+      <div class="hero-grid">
+        <div>
+          <h1>全球周期<br><span id="regimeName">正在计算</span></h1>
+          <p id="summary" class="hero-copy">正在从宏观、流动性、政策与持仓数据中重建当前环境。</p>
+          <div class="confidence">判断置信度 <strong id="confidenceValue">—</strong><span id="confidenceMeta"></span></div>
+        </div>
+        <div class="quadrant-card">
+          <div class="quad-label q1">通胀↑ / 增长↓<b>滞胀</b></div>
+          <div class="quad-label q2">通胀↑ / 增长↑<b>再通胀</b></div>
+          <div class="quad-label q3">通胀↓ / 增长↓<b>通缩放缓</b></div>
+          <div class="quad-label q4">通胀↓ / 增长↑<b>金发姑娘</b></div>
+          <div class="axis axis-x"></div><div class="axis axis-y"></div>
+          <div class="axis-name x-name">增长动量 →</div><div class="axis-name y-name">通胀动量 →</div>
+          <div class="regime-dot" id="regimeDot"><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ai-analysis-section">
+      <div class="section-head"><div><span class="index">AI</span><h2>AI周期研判</h2></div><p>按需调用FX110跨市场Skill生成；未运行AI时保留量化报告，不影响底层分析和模拟交易。</p></div>
+      <div class="ai-analysis-grid">
+        <article class="ai-analysis-card macro"><div class="ai-card-head"><span>MACRO CYCLE REGIME</span><h3>AI宏观分析</h3></div><div id="aiMacroAnalysis" class="ai-analysis-body">尚未生成。需要时运行AI周期分析Skill。</div></article>
+        <article class="ai-analysis-card direction"><div class="ai-card-head"><span>SEQUENCE × CONFIRMATION</span><h3>AI操作方向</h3></div><div id="aiOperationDirection" class="ai-analysis-body">尚未生成。需要时运行AI周期分析Skill。</div></article>
+      </div>
+      <div class="ai-meta" id="aiAnalysisMeta">AI内容按需更新，不参与自动下单。</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="index">01</span><h2>周期驱动器</h2></div><p>每个结论都能追溯到原始指标，而不是黑箱判断。</p></div>
+      <div class="dimension-grid" id="dimensionGrid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="index">02</span><h2>资产雷达</h2></div><p>做多与做空均为研究关注方向，评分结合宏观象限和CFTC仓位修正。</p></div>
+      <div class="asset-layout">
+        <div class="asset-column long"><div class="column-title"><span>LONG BIAS</span><b>偏多关注</b></div><div id="longAssets"></div></div>
+        <div class="asset-column neutral"><div class="column-title"><span>WAIT</span><b>中性等待</b></div><div id="neutralAssets"></div></div>
+        <div class="asset-column short"><div class="column-title"><span>SHORT / AVOID</span><b>偏空关注</b></div><div id="shortAssets"></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="index">03</span><h2>价格与技术确认</h2></div><p>用 Twelve Data 或本地行情的 MACD、RSI 与20日价格变化，确认宏观观点是否已被市场价格验证。</p></div>
+      <div class="source-note" id="priceSource">正在读取价格数据…</div>
+      <div id="priceConfirmation" class="price-grid"><div class="empty">正在计算技术确认</div></div>
+      <div class="setup-title"><h3>最近的顺周期候选位置</h3><p>宏观方向决定做多/做空，周K确认主趋势，日K与ATR寻找接近当前价格的候选观察区。</p></div>
+      <div class="setup-columns"><div><div class="setup-side long">顺周期做多候选</div><div id="longSetups" class="setup-list"></div></div><div><div class="setup-side short">顺周期做空候选</div><div id="shortSetups" class="setup-list"></div></div></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="index">04</span><h2>本期变化解释</h2></div><p>与上一份已保存日报比较，解释周期象限、驱动器和资产观点为何变化。</p></div>
+      <div class="change-panel">
+        <div class="change-headline" id="changeHeadline">正在比较历史报告…</div>
+        <div id="changeList" class="change-list"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head backtest-head"><div><span class="index">05</span><h2>历史回测</h2></div><div class="horizon-tabs" id="horizonTabs"><button data-horizon="21">1个月</button><button class="active" data-horizon="63">3个月</button><button data-horizon="126">6个月</button><button data-horizon="252">12个月</button></div></div>
+      <p class="backtest-warning" id="backtestWarning">使用历史月末周期状态，观察各类资产后续收益；结果仅用于检验框架，不代表未来。</p>
+      <div id="backtestGrid" class="backtest-grid"><div class="empty">正在读取回测结果</div></div>
+    </section>
+
+    <section class="section paper-section">
+      <div class="section-head paper-head"><div><span class="index">06</span><h2>Alpaca Paper 模拟基金</h2></div><div class="paper-actions"><button id="paperOrderBtn">提交今日Top 2挂单</button><button id="paperPollBtn">立即同步Alpaca</button></div></div>
+      <p class="backtest-warning" id="paperWarning">每日选择顺周期综合排名最高的2个候选；每笔风险1%，通过Alpaca bracket订单设置1R止损与2R止盈。成交、持仓、资金和盈亏均以Alpaca Paper为准。</p>
+      <div class="paper-kpis" id="paperKpis"><div class="empty">正在读取模拟账户</div></div>
+      <div class="paper-grid">
+        <div class="paper-panel"><h3>当前持仓</h3><div id="paperPositions"></div></div>
+        <div class="paper-panel"><h3>活动挂单</h3><div id="paperOrders"></div></div>
+      </div>
+      <div class="paper-panel fills-panel"><h3>最近成交</h3><div id="paperFills"></div></div>
+    </section>
+
+    <section class="section data-section">
+      <div class="section-head"><div><span class="index">07</span><h2>数据新鲜度</h2></div><p>过期数据会自动降低报告置信度。</p></div>
+      <div id="freshnessGrid" class="freshness-grid"></div>
+    </section>
+  </main>
+
+  <footer><span>ATLAS CYCLE / SYSTEMATIC MACRO RESEARCH</span><span>研究框架，不构成投资建议</span></footer>
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js?v=20261125-3"></script>
+</body>
+</html>

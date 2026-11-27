@@ -1,0 +1,96 @@
+-- CFTC standardized contract dictionary and positioning business layer.
+USE macro_data;
+
+CREATE TABLE IF NOT EXISTS cftc_contract_reference (
+    source_report VARCHAR(32) NOT NULL COMMENT 'tff or disaggregated',
+    cftc_contract_market_code VARCHAR(16) NOT NULL,
+    asset_code VARCHAR(32) NOT NULL,
+    asset_name VARCHAR(128) NOT NULL,
+    asset_class VARCHAR(32) NOT NULL,
+    asset_group VARCHAR(64) NOT NULL,
+    market_name_pattern VARCHAR(255) NULL,
+    exchange_name VARCHAR(128) NULL,
+    analysis_priority TINYINT UNSIGNED NOT NULL DEFAULT 3,
+    is_enabled TINYINT(1) NOT NULL DEFAULT 1,
+    notes VARCHAR(512) NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (source_report, cftc_contract_market_code),
+    UNIQUE KEY uk_cftc_reference_asset (asset_code),
+    KEY idx_cftc_reference_class (asset_class, asset_group),
+    KEY idx_cftc_reference_enabled (is_enabled, analysis_priority)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS cftc_positioning (
+    report_date DATE NOT NULL,
+    asset_code VARCHAR(32) NOT NULL,
+    participant_type VARCHAR(32) NOT NULL,
+    source_report VARCHAR(32) NOT NULL,
+    cftc_contract_market_code VARCHAR(16) NOT NULL,
+    market_and_exchange_name VARCHAR(255) NOT NULL,
+    open_interest BIGINT NOT NULL,
+    long_position BIGINT NULL,
+    short_position BIGINT NULL,
+    spreading_position BIGINT NULL,
+    net_position BIGINT NULL,
+    long_weekly_change BIGINT NULL,
+    short_weekly_change BIGINT NULL,
+    spreading_weekly_change BIGINT NULL,
+    net_weekly_change BIGINT NULL,
+    long_pct_open_interest DECIMAL(12,6) NULL,
+    short_pct_open_interest DECIMAL(12,6) NULL,
+    spreading_pct_open_interest DECIMAL(12,6) NULL,
+    net_pct_open_interest DECIMAL(12,6) NULL,
+    trader_count_long INT NULL,
+    trader_count_short INT NULL,
+    trader_count_spreading INT NULL,
+    source_crawled_at DATETIME(6) NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (report_date, asset_code, participant_type),
+    KEY idx_cftc_position_asset_participant_date (asset_code, participant_type, report_date),
+    KEY idx_cftc_position_participant_date (participant_type, report_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS cftc_positioning_extreme (
+    report_date DATE NOT NULL,
+    asset_code VARCHAR(32) NOT NULL,
+    participant_type VARCHAR(32) NOT NULL,
+    net_position BIGINT NULL,
+    net_pct_open_interest DECIMAL(12,6) NULL,
+    observations_52w SMALLINT UNSIGNED NOT NULL,
+    percentile_52w DECIMAL(9,4) NULL,
+    zscore_52w DECIMAL(12,6) NULL,
+    observations_3y SMALLINT UNSIGNED NOT NULL,
+    percentile_3y DECIMAL(9,4) NULL,
+    zscore_3y DECIMAL(12,6) NULL,
+    observations_5y SMALLINT UNSIGNED NOT NULL,
+    percentile_5y DECIMAL(9,4) NULL,
+    zscore_5y DECIMAL(12,6) NULL,
+    source_crawled_at DATETIME(6) NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (report_date, asset_code, participant_type),
+    KEY idx_cftc_extreme_asset_participant_date (asset_code, participant_type, report_date),
+    KEY idx_cftc_extreme_percentile_3y (percentile_3y)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS cftc_position_signal (
+    report_date DATE NOT NULL,
+    asset_code VARCHAR(32) NOT NULL,
+    participant_type VARCHAR(32) NOT NULL,
+    net_position BIGINT NULL,
+    net_weekly_change BIGINT NULL,
+    reference_percentile DECIMAL(9,4) NULL,
+    reference_zscore DECIMAL(12,6) NULL,
+    crowding_signal ENUM('crowded_long','crowded_short','neutral','insufficient_history') NOT NULL,
+    flow_signal ENUM('bullish_building','bearish_building','short_covering','long_liquidation','neutral') NOT NULL,
+    position_signal ENUM('crowded_long','crowded_short','bullish_building','bearish_building','short_covering','long_liquidation','neutral','insufficient_history') NOT NULL,
+    signal_strength DECIMAL(9,4) NULL,
+    source_crawled_at DATETIME(6) NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (report_date, asset_code, participant_type),
+    KEY idx_cftc_signal_asset_date (asset_code, report_date),
+    KEY idx_cftc_signal_type_date (position_signal, report_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -1,0 +1,27 @@
+USE macro_data;
+CREATE TABLE IF NOT EXISTS us_bankruptcy_statistics (
+    period_end_date DATE NOT NULL,
+    period_months SMALLINT UNSIGNED NOT NULL DEFAULT 12,
+    total_cases BIGINT UNSIGNED NULL,
+    chapter_7_cases BIGINT UNSIGNED NULL,
+    chapter_11_cases BIGINT UNSIGNED NULL,
+    chapter_13_cases BIGINT UNSIGNED NULL,
+    other_chapter_cases BIGINT UNSIGNED NULL,
+    business_total BIGINT UNSIGNED NULL,
+    business_chapter_7 BIGINT UNSIGNED NULL,
+    business_chapter_11 BIGINT UNSIGNED NULL,
+    business_chapter_13 BIGINT UNSIGNED NULL,
+    business_other BIGINT UNSIGNED NULL,
+    nonbusiness_total BIGINT UNSIGNED NULL,
+    nonbusiness_chapter_7 BIGINT UNSIGNED NULL,
+    nonbusiness_chapter_11 BIGINT UNSIGNED NULL,
+    nonbusiness_chapter_13 BIGINT UNSIGNED NULL,
+    nonbusiness_other BIGINT UNSIGNED NULL,
+    business_yoy_pct DECIMAL(20,8) NULL,
+    source_url VARCHAR(1024) NOT NULL,
+    source_updated_at DATETIME(6) NOT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (period_end_date, period_months),
+    KEY idx_bankruptcy_updated (source_updated_at)
+) ENGINE=InnoDB;

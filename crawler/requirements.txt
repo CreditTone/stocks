@@ -1,0 +1,8 @@
+Scrapy>=2.5,<2.10; python_version < "3.8"
+Scrapy>=2.11,<3; python_version >= "3.8"
+PyMySQL>=0.10,<1.1; python_version < "3.8"
+PyMySQL>=1.1; python_version >= "3.8"
+scrapyd-client>=1.2
+openpyxl>=3.0,<3.1; python_version < "3.8"
+openpyxl>=3.1,<4; python_version >= "3.8"
+xlrd>=2.0,<3

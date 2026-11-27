@@ -11,3 +11,13 @@ tools/
 # OS/editor
 .DS_Store
 fx110_book/chapters/
+
+# Python runtime
+.venv/
+__pycache__/
+*.py[cod]
+
+# Standalone stocks crawler build artifacts
+crawler/build/
+crawler/dist/
+crawler/*.egg-info/
